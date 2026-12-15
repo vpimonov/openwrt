@@ -129,6 +129,15 @@ define Device/radxa_cubie-a5e
 endef
 TARGET_DEVICES += radxa_cubie-a5e
 
+define Device/generic_t95max
+  $(Device/sun50i-h616)
+  DEVICE_VENDOR := Generic
+  DEVICE_MODEL := T95 Max TV Box H616
+  DEVICE_PACKAGES := kmod-dwmac-sun8i kmod-usb-net-rtl8152 wpad-basic-mbedtls
+  IMAGES := rootfs.img.gz
+endef
+TARGET_DEVICES += generic_t95max
+
 define Device/xunlong_orangepi-one-plus
   $(Device/sun50i-h6)
   DEVICE_VENDOR := Xunlong
