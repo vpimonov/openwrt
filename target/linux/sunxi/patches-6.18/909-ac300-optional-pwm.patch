@@ -1,0 +1,17 @@
+--- a/drivers/net/phy/ac300-phy.c
++++ b/drivers/net/phy/ac300-phy.c
+@@ -247,9 +247,11 @@
+ 				     "Failed to request ephy clock\n");
+ 
+ 	priv->pwm_clk = devm_clk_get_optional_enabled(dev, "pwm");
+-	if (IS_ERR(priv->pwm_clk))
+-		return dev_err_probe(dev, PTR_ERR(priv->pwm_clk),
+-				     "Failed to request pwm clock\n");
++	if (IS_ERR(priv->pwm_clk)) {
++		if (PTR_ERR(priv->pwm_clk) == -EPROBE_DEFER)
++			return -EPROBE_DEFER;
++		priv->pwm_clk = NULL;
++	}
+ 
+ 	/* Read calibration data from NVMEM/SID */
+ 	calcell = devm_nvmem_cell_get(dev, "calibration");
