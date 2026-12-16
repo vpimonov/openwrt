@@ -1,0 +1,225 @@
+--- /dev/null
++++ b/configs/generic_t95max_defconfig
+@@ -0,0 +1,36 @@
++CONFIG_ARM=y
++CONFIG_ARCH_SUNXI=y
++CONFIG_DEFAULT_DEVICE_TREE="allwinner/sun50i-h616-t95max"
++CONFIG_SPL=y
++CONFIG_DRAM_CLK=800
++CONFIG_SUNXI_DRAM_H616_LPDDR3=y
++CONFIG_DRAM_SUNXI_DX_ODT=0x06060606
++CONFIG_DRAM_SUNXI_DX_DRI=0x0d0d0d0d
++CONFIG_DRAM_SUNXI_CA_DRI=0x00001919
++CONFIG_DRAM_SUNXI_ODT_EN=0x9988eeee
++CONFIG_DRAM_SUNXI_TPR0=0x00000000
++CONFIG_DRAM_SUNXI_TPR2=0x00000000
++CONFIG_DRAM_SUNXI_TPR6=0x2fc08080
++CONFIG_DRAM_SUNXI_TPR10=0x402f3379
++CONFIG_DRAM_SUNXI_TPR11=0x0d100b0f
++CONFIG_DRAM_SUNXI_TPR12=0x11131113
++CONFIG_MACH_SUN50I_H616=y
++CONFIG_R_I2C_ENABLE=y
++CONFIG_SPL_SPI_SUNXI=y
++# CONFIG_SYS_MALLOC_CLEAR_ON_INIT is not set
++CONFIG_SPL_I2C=y
++CONFIG_SPL_SYS_I2C_LEGACY=y
++CONFIG_SYS_I2C_MVTWSI=y
++CONFIG_SYS_I2C_SLAVE=0x7f
++CONFIG_SYS_I2C_SPEED=400000
++CONFIG_MTD=y
++CONFIG_SPI_FLASH_ZBIT=y
++# CONFIG_PHY_MOTORCOMM is not set
++CONFIG_SUN8I_EMAC=y
++CONFIG_AXP313_POWER=y
++CONFIG_AXP_DCDC3_VOLT=1200
++CONFIG_SPI=y
++CONFIG_USB_EHCI_HCD=y
++CONFIG_USB_OHCI_HCD=y
++# CONFIG_USB_MUSB_GADGET is not set
++CONFIG_USB_MUSB_HOST=y
+--- /dev/null
++++ b/dts/upstream/src/arm64/allwinner/sun50i-h616-t95max.dts
+@@ -0,0 +1,171 @@
++// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
++/dts-v1/;
++
++#include "sun50i-h616.dtsi"
++#include "sun50i-h616-cpu-opp.dtsi"
++
++#include <dt-bindings/gpio/gpio.h>
++#include <dt-bindings/interrupt-controller/arm-gic.h>
++#include <dt-bindings/clock/sun50i-h616-ccu.h>
++#include <dt-bindings/reset/sun50i-h616-ccu.h>
++
++/ {
++	model = "T95 Max TV Box (Allwinner H616)";
++	compatible = "allwinner,sun50i-h616-t95max", "allwinner,sun50i-h616";
++
++	aliases {
++		serial0 = &uart0;
++		mmc0 = &mmc0;
++		mmc1 = &mmc2;
++	};
++
++	chosen {
++		stdout-path = "serial0:115200n8";
++	};
++
++	reg_vcc5v: vcc5v {
++		compatible = "regulator-fixed";
++		regulator-name = "vcc-5v";
++		regulator-min-microvolt = <5000000>;
++		regulator-max-microvolt = <5000000>;
++		regulator-always-on;
++	};
++
++	reg_vcc3v3: vcc3v3 {
++		compatible = "regulator-fixed";
++		regulator-name = "vcc-3v3";
++		regulator-min-microvolt = <3300000>;
++		regulator-max-microvolt = <3300000>;
++		vin-supply = <&reg_vcc5v>;
++		regulator-always-on;
++	};
++};
++
++&cpu0 {
++	cpu-supply = <&reg_dcdc2>;
++};
++
++&emac0 {
++	status = "disabled";
++};
++
++/* SD card slot (polling mode without CD pin) */
++&mmc0 {
++	vmmc-supply = <&reg_vcc3v3>;
++	broken-cd;
++	bus-width = <4>;
++	status = "okay";
++};
++
++/* Internal eMMC (Samsung KMQ310006B 16GB) */
++&mmc2 {
++	vmmc-supply = <&reg_dldo1>;
++	vqmmc-supply = <&reg_aldo1>;
++	bus-width = <8>;
++	non-removable;
++	cap-mmc-hw-reset;
++	status = "okay";
++};
++
++/* X-Powers AXP313a PMIC */
++&r_i2c {
++	status = "okay";
++
++	axp313: pmic@36 {
++		compatible = "x-powers,axp313a";
++		reg = <0x36>;
++		#interrupt-cells = <1>;
++		interrupt-controller;
++		interrupt-parent = <&nmi_intc>;
++		interrupts = <0 IRQ_TYPE_LEVEL_LOW>;
++
++		vin1-supply = <&reg_vcc5v>;
++		vin2-supply = <&reg_vcc5v>;
++		vin3-supply = <&reg_vcc5v>;
++
++		regulators {
++			reg_dcdc1: dcdc1 {
++				regulator-name = "vdd-gpu-sys";
++				regulator-min-microvolt = <810000>;
++				regulator-max-microvolt = <990000>;
++				regulator-always-on;
++			};
++
++			reg_dcdc2: dcdc2 {
++				regulator-name = "vdd-cpu";
++				regulator-min-microvolt = <810000>;
++				regulator-max-microvolt = <1100000>;
++				regulator-always-on;
++			};
++
++			/* Strictly 1.20V for Samsung KMQ310006B LPDDR3 */
++			reg_dcdc3: dcdc3 {
++				regulator-name = "vdd-dram";
++				regulator-min-microvolt = <1200000>;
++				regulator-max-microvolt = <1200000>;
++				regulator-always-on;
++			};
++
++			reg_aldo1: aldo1 {
++				regulator-name = "vcc-1v8-pll";
++				regulator-min-microvolt = <1800000>;
++				regulator-max-microvolt = <1800000>;
++				regulator-always-on;
++			};
++
++			reg_dldo1: dldo1 {
++				regulator-name = "vcc-3v3-io";
++				regulator-min-microvolt = <3300000>;
++				regulator-max-microvolt = <3300000>;
++				regulator-always-on;
++			};
++		};
++	};
++};
++
++&uart0 {
++	pinctrl-names = "default";
++	pinctrl-0 = <&uart0_ph_pins>;
++	status = "okay";
++};
++
++&usbotg {
++	dr_mode = "host";
++	status = "okay";
++};
++
++&usbphy {
++	status = "okay";
++};
++
++&ehci0 {
++	status = "okay";
++};
++
++&ohci0 {
++	status = "okay";
++};
++
++&ehci1 {
++	status = "okay";
++};
++
++&ohci1 {
++	status = "okay";
++};
++
++&ehci2 {
++	status = "okay";
++};
++
++&ohci2 {
++	status = "okay";
++};
++
++&ehci3 {
++	status = "okay";
++};
++
++&ohci3 {
++	status = "okay";
++};
+--- a/arch/arm/mach-sunxi/dram_dw_helpers.c
++++ b/arch/arm/mach-sunxi/dram_dw_helpers.c
+@@ -166,5 +166,9 @@ unsigned long mctl_calc_size(const struc
+ 		}
+ 	}
+ 
++	/* Samsung KMQ310006B (1.5 GB LPDDR3) mirrors upper 512 MB */
++	if (size == 0x80000000)
++		size = 0x60000000;
++
+ 	return size;
+ }

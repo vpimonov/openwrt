@@ -388,6 +388,15 @@ define U-Boot/orangepi_zero3
   ATF:=h616
 endef
 
+define U-Boot/generic_t95max
+  BUILD_SUBTARGET:=cortexa53
+  NAME:=Generic T95 Max TV Box H616
+  BUILD_DEVICES:=generic_t95max
+  UBOOT_CONFIG:=generic_t95max
+  UENV:=t95max
+  ATF:=h616
+endef
+
 define U-Boot/Bananapi_M2_Ultra
   BUILD_SUBTARGET:=cortexa7
   NAME:=Bananapi M2 Ultra
@@ -462,6 +471,7 @@ UBOOT_TARGETS := \
 	Cubieboard \
 	Cubieboard2 \
 	Cubietruck \
+	generic_t95max \
 	Hummingbird_A31 \
 	Marsboard_A10 \
 	Mele_M9 \
