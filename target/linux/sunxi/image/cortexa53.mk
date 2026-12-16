@@ -133,8 +133,15 @@ define Device/generic_t95max
   $(Device/sun50i-h616)
   DEVICE_VENDOR := Generic
   DEVICE_MODEL := T95 Max TV Box H616
-  DEVICE_PACKAGES := kmod-dwmac-sun8i kmod-usb-net-rtl8152 wpad-basic-mbedtls
-  IMAGES := rootfs.img.gz
+  DEVICE_PACKAGES := uboot-sunxi-generic_t95max kmod-dwmac-sun8i kmod-usb-net-rtl8152 wpad-basic-mbedtls
+  IMAGES := rootfs.ext4
+  IMAGE/rootfs.ext4 := append-rootfs
+
+  ARTIFACTS := Image dtb boot u-boot-sunxi-with-spl.bin
+  ARTIFACT/Image := append-kernel
+  ARTIFACT/dtb := copy-dtb
+  ARTIFACT/boot := copy-boot-script
+  ARTIFACT/u-boot-sunxi-with-spl.bin := copy-uboot
 endef
 TARGET_DEVICES += generic_t95max
 
