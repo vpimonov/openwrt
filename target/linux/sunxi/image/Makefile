@@ -45,6 +45,22 @@ define Device/FitImageGzip
   KERNEL = kernel-bin | gzip | fit gzip $$(DTS_DIR)/$$(SUNXI_DTS).dtb
 endef
 
+define Build/copy-dtb
+	cp $(DTS_DIR)/$(SUNXI_DTS).dtb $@
+endef
+
+define Build/copy-boot-script
+	mkdir -p $(BIN_DIR)/boot
+	cp $(STAGING_DIR_IMAGE)/$(DEVICE_NAME)-boot.scr $@.scr
+	cp $(KDIR)/Image $(BIN_DIR)/boot/Image
+	cp $(DTS_DIR)/$(SUNXI_DTS).dtb $(BIN_DIR)/boot/$(lastword $(subst /, ,$(SUNXI_DTS))).dtb
+	cp $(STAGING_DIR_IMAGE)/$(DEVICE_NAME)-boot.scr $(BIN_DIR)/boot/boot.scr
+endef
+
+define Build/copy-uboot
+	cp $(STAGING_DIR_IMAGE)/$(DEVICE_NAME)-u-boot-with-spl.bin $@
+endef
+
 include $(SUBTARGET).mk
 
 $(eval $(call BuildImage))
