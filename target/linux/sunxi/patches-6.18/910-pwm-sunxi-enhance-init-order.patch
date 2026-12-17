@@ -1,0 +1,31 @@
+--- a/drivers/pwm/pwm-sunxi-enhance.c
++++ b/drivers/pwm/pwm-sunxi-enhance.c
+@@ -1029,13 +1029,6 @@
+     chip->dev.parent = &pdev->dev;
+     chip->ops = &sunxi_pwm_ops;
+ 
+-    /* add pwm chip to pwm-core */
+-    ret = pwmchip_add(chip);
+-    if (ret < 0)
+-    {
+-        dev_err(&pdev->dev, "pwmchip_add() failed: %d\n", ret);
+-        goto err_add;
+-    }
+     platform_set_drvdata(pdev, chip);
+ 
+     pwm->config = devm_kzalloc(&pdev->dev, sizeof(*pwm->config) * npwm, GFP_KERNEL);
+@@ -1103,6 +1096,14 @@
+         goto err_alloc;
+     }
+ 
++    /* add pwm chip to pwm-core */
++    ret = pwmchip_add(chip);
++    if (ret < 0)
++    {
++        dev_err(&pdev->dev, "pwmchip_add() failed: %d\n", ret);
++        goto err_add;
++    }
++
+     return 0;
+ 
+ err_get_config:
